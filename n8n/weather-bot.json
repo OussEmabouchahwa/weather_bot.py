@@ -1,0 +1,52 @@
+{
+  "name": "Weather bot",
+  "nodes": [
+    {
+      "id": "7d1f3c0a-4b52-4c0e-9a51-1f6e2b8d4a11",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "days", "daysInterval": 1, "triggerAtHour": 7, "triggerAtMinute": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2b9a6e44-0c7d-4f1a-8d33-5a1c7e9f2b22",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=36.8065&longitude=10.1815&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=1",
+        "options": {}
+      }
+    },
+    {
+      "id": "c4e8a1f2-9d36-4b7a-a2c5-8e0d6f3b1a33",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [480, -40],
+      "parameters": {
+        "chatId": "YOUR_CHAT_ID",
+        "text": "=🌤️ Ta9s Tunis lyoum\n🌡️ {{ Math.round($json.daily.temperature_2m_min[0]) }}° → {{ Math.round($json.daily.temperature_2m_max[0]) }}°\n🌧️ Chta: {{ $json.daily.precipitation_probability_max[0] }}%\n💨 Rih: {{ $json.daily.wind_speed_10m_max[0] }} km/h",
+        "additionalFields": { "appendAttribution": false }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "HTTP Request", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request": {
+      "main": [[{ "node": "Send a text message", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Africa/Tunis" },
+  "active": false
+}
